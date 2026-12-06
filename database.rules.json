@@ -1,13 +1,31 @@
 {
-    "rules": {
-      "chats": {
-        "$eventId": {
-          ".read": true,
-          "$messageId": {
-            ".write": "!data.exists()",
-            ".validate": "newData.hasChildren(['author', 'text', 'sentAt', 'deviceId']) && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 200"
+  "rules": {
+    "chats": {
+      "$eventId": {
+        ".read": true,
+        "$messageId": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.hasChildren(['uid', 'author', 'text', 'sentAt', 'deviceId'])",
+          "uid": {
+            ".validate": "newData.val() === auth.uid"
+          },
+          "author": {
+            ".validate": "newData.isString() && auth.token.email != null && auth.token.email.beginsWith(newData.val() + '@')"
+          },
+          "sentAt": {
+            ".validate": "newData.val() === now"
+          },
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+          },
+          "deviceId": {
+            ".validate": "newData.isString() && newData.val().length > 0"
+          },
+          "$other": {
+            ".validate": false
           }
         }
       }
     }
   }
+}

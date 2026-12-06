@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View, Pressable } from 'react-native';
 import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
   const [likes, setLikes] = useState(0);
+  const router = useRouter();
 
   return (
     <View style={styles.container}>
@@ -24,6 +26,9 @@ export default function HomeScreen() {
           <Text style={styles.buttonText}>Events</Text>
         </Pressable>
       </Link>
+      <Pressable style={styles.button} onPress={() => router.push('/account')}>
+  <Text style={styles.buttonText}>Account</Text>
+</Pressable>
     </View>
   );
 }

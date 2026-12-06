@@ -1,5 +1,7 @@
 import { initializeApp } from 'firebase/app';
 import { getDatabase } from 'firebase/database';
+import { initializeAuth } from 'firebase/auth';
+import { persistence } from './authPersistence';
 
 const firebaseConfig = {
     apiKey: "AIzaSyBuo-aN2B7VL27GyR5w8fCPrrQ7HoQBW1Q",
@@ -14,3 +16,4 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
+export const auth = initializeAuth(app, { persistence });
