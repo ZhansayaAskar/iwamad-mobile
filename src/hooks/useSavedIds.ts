@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { loadSavedIds, storeSavedIds } from '../lib/savedStorage';
 
 export function useSavedIds() {
@@ -8,7 +8,7 @@ export function useSavedIds() {
     loadSavedIds().then(setSavedIds);
   }, []);
 
-  const toggleSaved = (id: number) => {
+  const toggleSaved = useCallback((id: number) => {
     const isSaved = savedIds.includes(id);
     const next = isSaved
       ? savedIds.filter((savedId) => savedId !== id)
@@ -16,7 +16,7 @@ export function useSavedIds() {
     
     setSavedIds(next);
     storeSavedIds(next);
-  };
+  }, [savedIds]);
 
   return { savedIds, toggleSaved };
 }

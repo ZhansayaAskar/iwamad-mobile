@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { View, Text, FlatList, TextInput, StyleSheet, ActivityIndicator, Pressable, Platform } from 'react-native';
-import { useRouter } from 'expo-router';
+import { router } from 'expo-router';
 import { useEvents } from '../../src/hooks/useEvents';
 import { useSavedIds } from '../../src/hooks/useSavedIds';
 import { EventRow } from '../../src/components/EventRow';
 
+function openEvent(id: number) {
+  router.push(`/events/${id}`);
+}
+
 export default function EventsScreen() {
-  const router = useRouter();
   const { savedIds, toggleSaved } = useSavedIds();
   const [searchText, setSearchText] = useState('');
 
@@ -53,9 +56,9 @@ export default function EventsScreen() {
         renderItem={({ item }) => (
           <EventRow
             event={item}
-            isSaved={savedIds.includes(item.id)}
-            onPress={() => router.push(`/events/${item.id}`)}
-            onToggleSaved={() => toggleSaved(item.id)}
+            saved={savedIds.includes(item.id)}
+            onOpen={openEvent}
+            onToggleSaved={toggleSaved}
           />
         )}
         refreshing={isRefetching}

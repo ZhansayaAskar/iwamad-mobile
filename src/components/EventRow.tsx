@@ -1,14 +1,17 @@
+import React, { memo } from 'react';
 import { StyleSheet, Text, Pressable } from 'react-native';
 import type { CampusEvent } from '../data/events';
 import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
-import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';type EventRowProps = {
+import Animated, { FadeIn, FadeOut, LinearTransition, ZoomIn } from 'react-native-reanimated';
+
+type EventRowProps = {
   event: CampusEvent;
-  onPress: () => void;
-  onToggleSaved: () => void;
-  isSaved: boolean;
+  saved: boolean;
+  onOpen: (id: number) => void;
+  onToggleSaved: (id: number) => void;
 };
 
-export function EventRow({ event, onPress, onToggleSaved, isSaved }: EventRowProps) {
+export const EventRow = memo(function EventRow({ event, saved, onOpen, onToggleSaved }: EventRowProps) {
   return (
     <Animated.View entering={FadeIn} exiting={FadeOut} layout={LinearTransition}>
       <Swipeable
@@ -17,23 +20,23 @@ export function EventRow({ event, onPress, onToggleSaved, isSaved }: EventRowPro
         renderRightActions={(_progress, _translation, swipeable) => (
           <Pressable
             onPress={() => {
-              onToggleSaved();
+              onToggleSaved(event.id);
               swipeable.close();
             }}
             style={styles.action}
           >
-            <Text style={styles.actionText}>{isSaved ? 'Unsave' : 'Save'}</Text>
+            <Text style={styles.actionText}>{saved ? 'Unsave' : 'Save'}</Text>
           </Pressable>
         )}
       >
         <Pressable
-          onPress={onPress}
-          onLongPress={onToggleSaved}
+          onPress={() => onOpen(event.id)}
+          onLongPress={() => onToggleSaved(event.id)}
           style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
         >
           <Text style={styles.title}>{event.title}</Text>
           <Text style={styles.details}>{event.date} · {event.place}</Text>
-          {isSaved && (
+          {saved && (
             <Animated.Text entering={ZoomIn} style={styles.savedText}>
               ★ Saved
             </Animated.Text>
@@ -42,7 +45,7 @@ export function EventRow({ event, onPress, onToggleSaved, isSaved }: EventRowPro
       </Swipeable>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { 
